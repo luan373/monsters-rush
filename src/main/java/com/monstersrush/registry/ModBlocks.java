@@ -25,6 +25,7 @@ public final class ModBlocks {
 		new CrystalBlock(BlockBehaviour.Properties.of()
 			.setId(ResourceKey.create(Registries.BLOCK, MonstersRush.id("crystal")))
 			.strength(-1.0f, 3600000.0f)
+			.noOcclusion()
 			.lightLevel(state -> 12))
 	);
 	public static final Item CRYSTAL_ITEM = Registry.register(
@@ -41,7 +42,8 @@ public final class ModBlocks {
 		MonstersRush.id("start_button"),
 		new StartButtonBlock(BlockBehaviour.Properties.of()
 			.setId(ResourceKey.create(Registries.BLOCK, MonstersRush.id("start_button")))
-			.strength(2.0f))
+			.strength(2.0f)
+			.noOcclusion())
 	);
 	public static final Item START_BUTTON_ITEM = Registry.register(
 		BuiltInRegistries.ITEM,
