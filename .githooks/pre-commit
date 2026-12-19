@@ -1,0 +1,28 @@
+#!/bin/sh
+# Pre-commit hook: runs the full Gradle build (compile + test + package)
+# so broken code cannot be committed.
+# To skip once (not recommended): git commit --no-verify
+
+echo ""
+echo "[pre-commit] Running Gradle build (compile + tests)..."
+echo ""
+
+case "$(uname -s 2>/dev/null)" in
+	MINGW* | MSYS* | CYGWIN*)
+		./gradlew.bat build --no-daemon || {
+			echo ""
+			echo "[pre-commit] Build FAILED - commit aborted. Fix the errors and try again."
+			exit 1
+		}
+		;;
+	*)
+		./gradlew build --no-daemon || {
+			echo ""
+			echo "[pre-commit] Build FAILED - commit aborted. Fix the errors and try again."
+			exit 1
+		}
+		;;
+esac
+
+echo ""
+echo "[pre-commit] Build passed."
