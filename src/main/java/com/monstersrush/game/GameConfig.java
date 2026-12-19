@@ -21,12 +21,20 @@ public final class GameConfig {
 	// --- Crystal ------------------------------------------------------------
 	/** Starting health of the Crystal. */
 	public static final int CRYSTAL_MAX_HEALTH = 100;
+	/**
+	 * Horizontal radius (blocks) of the protected floor zone around the Crystal.
+	 * The zone is a (radius*2+1) × (radius*2+1) square at the Crystal's Y level:
+	 * with radius 3 that is the 7×7 floor the Crystal stands on.
+	 */
+	public static final int PROTECTED_ZONE_RADIUS = 3;
 
 	// --- Spawning -----------------------------------------------------------
 	/** Horizontal distance from the Crystal where monsters spawn. */
 	public static final int SPAWN_RADIUS = 12;
 	/** Vertical search range (blocks) when locating a spawn surface. */
 	public static final int SPAWN_Y_SEARCH = 6;
+	/** Maximum attempts to find a valid, loaded, non-solid spawn position. */
+	public static final int SPAWN_ATTEMPTS = 12;
 
 	// --- Wave scaling -------------------------------------------------------
 	/** Number of monsters in wave 1. */

@@ -1,0 +1,24 @@
+{
+	"type": "minecraft:chest",
+	"pools": [
+		{
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "monstersrush:crystal"
+				}
+			],
+			"rolls": 1
+		},
+		{
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "monstersrush:start_button"
+				}
+			],
+			"rolls": 1
+		}
+	],
+	"random_sequence": "monstersrush:chests/arena_chest"
+}

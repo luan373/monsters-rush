@@ -1,6 +1,8 @@
 package com.monstersrush;
 
+import com.monstersrush.event.ProtectionHandler;
 import com.monstersrush.game.GameManager;
+import com.monstersrush.loot.ModLootTables;
 import com.monstersrush.registry.ModBlockEntities;
 import com.monstersrush.registry.ModBlocks;
 import com.monstersrush.registry.ModEntities;
@@ -28,6 +30,8 @@ public class MonstersRush implements ModInitializer {
 		ModBlocks.register();
 		ModBlockEntities.register();
 		ModEntities.register();
+		ModLootTables.register();
+		ProtectionHandler.register();
 
 		// Make the Crystal and Start Button obtainable from the Building Blocks tab.
 		CreativeModeTabEvents.modifyOutputEvent(

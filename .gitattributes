@@ -7,3 +7,6 @@
 # Shell scripts and the Gradle wrapper must keep LF.
 gradlew text eol=lf
 *.sh text eol=lf
+
+# Git hooks must keep LF (they run under sh on Windows via Git Bash).
+.githooks/* text eol=lf

@@ -1,0 +1,18 @@
+#!/bin/sh
+# Pre-push hook: blocks pushing directly to the protected branches (main/master).
+# Changes must reach the protected branch through a Pull Request.
+# To skip once (not recommended): git push --no-verify
+
+branch="$(git symbolic-ref --short HEAD 2>/dev/null)"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+	if [ "$remote_ref" = "refs/heads/main" ] || [ "$remote_ref" = "refs/heads/master" ]; then
+		echo ""
+		echo "[pre-push] Pushing directly to '$remote_ref' is not allowed."
+		echo "[pre-push] Open a Pull Request instead (see docs/CONTRIBUTING.md)."
+		echo ""
+		exit 1
+	fi
+done
+
+exit 0
