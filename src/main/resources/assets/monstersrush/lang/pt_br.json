@@ -1,6 +1,7 @@
 {
   "block.monstersrush.crystal": "Cristal",
   "block.monstersrush.start_button": "Botão de Início",
+  "block.monstersrush.arena_chest": "Baú da Arena",
   "entity.monstersrush.crystal_creeper": "Creeper de Cristal",
   "entity.monstersrush.crystal_spider": "Aranha de Cristal"
 }

@@ -26,9 +26,19 @@ public class CrystalBlockEntity extends BlockEntity {
 		return this.health;
 	}
 
-	/** Reduces health, never below zero. */
+	public float getMaxHealth() {
+		return GameConfig.CRYSTAL_MAX_HEALTH;
+	}
+
+	/** Restores health to maximum (used when a new match begins). */
+	public void resetHealth() {
+		this.health = GameConfig.CRYSTAL_MAX_HEALTH;
+		this.setChanged();
+	}
+
+	/** Reduces health, clamped to the [0, max] interval. */
 	public void damage(float amount) {
-		this.health = Math.max(0.0f, this.health - amount);
+		this.health = Math.max(0.0f, Math.min(GameConfig.CRYSTAL_MAX_HEALTH, this.health - amount));
 		this.setChanged();
 	}
 

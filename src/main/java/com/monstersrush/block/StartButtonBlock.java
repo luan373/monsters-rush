@@ -2,6 +2,8 @@ package com.monstersrush.block;
 
 import com.monstersrush.game.GameConfig;
 import com.monstersrush.game.GameManager;
+import com.monstersrush.game.GamePhase;
+import com.monstersrush.game.logic.CrystalSelection;
 import com.monstersrush.registry.ModBlocks;
 
 import net.minecraft.core.BlockPos;
@@ -16,9 +18,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * A button that starts the match when pressed, looking for the nearest
- * Crystal around it (see {@link GameConfig#ARENA_CRYSTAL_SEARCH_RADIUS}).
+ * A button that starts the match when pressed. It resolves the arena Crystal
+ * predictably: exactly one Crystal within range, otherwise a clear error
+ * (none, or more than one ambiguous candidate).
  */
 public class StartButtonBlock extends Block {
 	public StartButtonBlock(Properties properties) {
@@ -40,30 +46,50 @@ public class StartButtonBlock extends Block {
 			return InteractionResult.SUCCESS;
 		}
 		ServerLevel serverLevel = (ServerLevel) level;
-		BlockPos crystal = findCrystal(serverLevel, pos);
-		if (crystal == null) {
-			player.sendSystemMessage(Component.literal("§cNenhum cristal encontrado por perto!"));
-			return InteractionResult.FAIL;
-		}
-		GameManager manager = GameManager.getInstance();
-		if (manager != null && manager.startGame(crystal)) {
-			return InteractionResult.SUCCESS;
+
+		CrystalSelection.Result result = CrystalSelection.select(findCrystals(serverLevel, pos));
+		switch (result.status()) {
+			case NONE -> {
+				player.sendSystemMessage(Component.literal("§cNenhum Cristal encontrado num raio de " + GameConfig.ARENA_CRYSTAL_SEARCH_RADIUS + " blocos!"));
+				return InteractionResult.FAIL;
+			}
+			case AMBIGUOUS -> {
+				player.sendSystemMessage(Component.literal("§cMúltiplos Cristais encontrados! Deixe apenas um Cristal num raio de " + GameConfig.ARENA_CRYSTAL_SEARCH_RADIUS + " blocos."));
+				return InteractionResult.FAIL;
+			}
+			case FOUND -> {
+				GameManager manager = GameManager.getInstance();
+				if (manager == null) {
+					return InteractionResult.FAIL;
+				}
+				if (manager.getPhase() != GamePhase.IDLE && manager.getPhase() != GamePhase.ENDED) {
+					player.sendSystemMessage(Component.literal("§cJá existe uma partida em andamento!"));
+					return InteractionResult.FAIL;
+				}
+				if (manager.startGame(serverLevel, result.crystal())) {
+					return InteractionResult.SUCCESS;
+				}
+				player.sendSystemMessage(Component.literal("§cNão foi possível iniciar a partida (Cristal inválido)."));
+				return InteractionResult.FAIL;
+			}
 		}
 		return InteractionResult.FAIL;
 	}
 
-	private BlockPos findCrystal(ServerLevel level, BlockPos center) {
+	private List<BlockPos> findCrystals(ServerLevel level, BlockPos center) {
+		List<BlockPos> result = new ArrayList<>();
 		int radius = GameConfig.ARENA_CRYSTAL_SEARCH_RADIUS;
+		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 		for (int dx = -radius; dx <= radius; dx++) {
 			for (int dy = -radius; dy <= radius; dy++) {
 				for (int dz = -radius; dz <= radius; dz++) {
-					BlockPos pos = center.offset(dx, dy, dz);
-					if (level.getBlockState(pos).getBlock() == ModBlocks.CRYSTAL) {
-						return pos;
+					cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+					if (level.getBlockState(cursor).getBlock() == ModBlocks.CRYSTAL) {
+						result.add(cursor.immutable());
 					}
 				}
 			}
 		}
-		return null;
+		return result;
 	}
 }

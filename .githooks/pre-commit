@@ -1,7 +1,19 @@
 #!/bin/sh
-# Pre-commit hook: runs the full Gradle build (compile + test + package)
-# so broken code cannot be committed.
+# Pre-commit hook:
+#   1. Refuses commits made directly on main/master (changes must go through a PR).
+#   2. Runs the full Gradle build (compile + test + package) so broken code cannot be committed.
 # To skip once (not recommended): git commit --no-verify
+
+branch="$(git symbolic-ref --short HEAD 2>/dev/null)"
+
+if [ "$branch" = "main" ] || [ "$branch" = "master" ]; then
+	echo ""
+	echo "[pre-commit] Commits directly on '$branch' are not allowed."
+	echo "[pre-commit] Create a feature branch and open a Pull Request instead:"
+	echo "[pre-commit]     git checkout -b feat/my-change"
+	echo ""
+	exit 1
+fi
 
 echo ""
 echo "[pre-commit] Running Gradle build (compile + tests)..."

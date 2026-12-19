@@ -1,8 +1,12 @@
 package com.monstersrush.game;
 
+import com.monstersrush.MonstersRush;
 import com.monstersrush.block.CrystalBlockEntity;
 import com.monstersrush.entity.CrystalCreeperEntity;
 import com.monstersrush.entity.CrystalSpiderEntity;
+import com.monstersrush.game.logic.TimeFormat;
+import com.monstersrush.game.logic.WaveLogic;
+import com.monstersrush.registry.ModBlocks;
 import com.monstersrush.registry.ModEntities;
 
 import net.minecraft.core.BlockPos;
@@ -23,6 +27,10 @@ import java.util.List;
  * and advanced every server tick by {@code END_SERVER_TICK}.</p>
  *
  * <p>Phases: IDLE -> PREPARING -> WAVE_ACTIVE <-> INTERMISSION ... -> ENDED.</p>
+ *
+ * <p>The match keeps both the dimension and the position of the Crystal, so
+ * spawning, block-entity lookup and damage always happen in the arena dimension
+ * (not necessarily the overworld).</p>
  */
 public final class GameManager {
 	private static GameManager instance;
@@ -31,6 +39,7 @@ public final class GameManager {
 
 	private GamePhase phase = GamePhase.IDLE;
 	private int currentWave = 0;
+	private ServerLevel world;
 	private BlockPos crystalPos;
 	private int ticksInPhase = 0;
 	private long startTick = 0;
@@ -53,15 +62,45 @@ public final class GameManager {
 		instance = null;
 	}
 
+	/** True while a match is actively running (preparation through the final wave). */
+	public boolean isMatchActive() {
+		return phase == GamePhase.PREPARING || phase == GamePhase.WAVE_ACTIVE || phase == GamePhase.INTERMISSION;
+	}
+
+	public GamePhase getPhase() {
+		return phase;
+	}
+
+	public int getCurrentWave() {
+		return currentWave;
+	}
+
+	public BlockPos getCrystalPos() {
+		return crystalPos;
+	}
+
 	/**
-	 * Starts a match defending the given Crystal. Refuses if a match is
-	 * already running (prevents duplicate matches).
+	 * Starts a match defending the given Crystal in the given dimension.
+	 * Validates the Crystal and restores its health to maximum. Refuses when a
+	 * match is already running or the Crystal is invalid (missing block entity,
+	 * wrong block, or no longer present).
 	 */
-	public boolean startGame(BlockPos pos) {
+	public boolean startGame(ServerLevel world, BlockPos crystalPos) {
 		if (phase != GamePhase.IDLE && phase != GamePhase.ENDED) {
 			return false;
 		}
-		this.crystalPos = pos;
+		if (world == null || crystalPos == null) {
+			return false;
+		}
+		if (world.getBlockState(crystalPos).getBlock() != ModBlocks.CRYSTAL) {
+			return false;
+		}
+		if (!(world.getBlockEntity(crystalPos) instanceof CrystalBlockEntity crystal)) {
+			return false;
+		}
+		crystal.resetHealth();
+		this.world = world;
+		this.crystalPos = crystalPos;
 		this.currentWave = 0;
 		this.phase = GamePhase.PREPARING;
 		this.ticksInPhase = 0;
@@ -74,6 +113,13 @@ public final class GameManager {
 
 	public void tick() {
 		if (phase == GamePhase.IDLE || phase == GamePhase.ENDED) {
+			return;
+		}
+
+		// A removed/invalid Crystal must end the match cleanly rather than leave
+		// an inconsistent match running.
+		if (!isCrystalValid()) {
+			endGame("§cA partida foi encerrada: o Cristal foi removido ou ficou inválido.");
 			return;
 		}
 
@@ -115,37 +161,47 @@ public final class GameManager {
 		this.ticksInPhase = 0;
 		this.warnedNextWave = false;
 
-		List<AttackDirection> directions = activeDirections(wave);
-		int count = Math.min(GameConfig.BASE_MONSTERS + wave * GameConfig.MONSTERS_PER_WAVE, GameConfig.MAX_MONSTERS_PER_WAVE);
+		List<AttackDirection> directions = WaveLogic.activeDirections(wave);
+		int count = WaveLogic.monsterCount(wave);
 
-		broadcast("§cOnda " + wave + "! " + count + " monstros vindo de: " + describeDirections(directions) + ".");
+		broadcast("§cOnda " + wave + "! " + count + " monstros vindo de: " + WaveLogic.describeDirections(directions) + ".");
+		broadcast("§bVida do Cristal: " + crystalHealthText(), true);
 
-		ServerLevel world = server.overworld();
 		for (int i = 0; i < count; i++) {
-			spawnMonster(world, directions.get(i % directions.size()), i);
+			spawnMonster(directions.get(i % directions.size()), i);
 		}
 	}
 
-	private void spawnMonster(ServerLevel world, AttackDirection direction, int index) {
+	private void spawnMonster(AttackDirection direction, int index) {
+		BlockPos spawn = findSpawnPos(direction, index);
+		if (spawn == null) {
+			MonstersRush.LOGGER.warn("No valid spawn position for wave monster (direction={}, index={}); skipping.", direction, index);
+			return;
+		}
+
 		boolean creeper = index % GameConfig.CREEPER_EVERY == 0;
 		Mob monster;
 		if (creeper) {
-			CrystalCreeperEntity c = new CrystalCreeperEntity(ModEntities.CRYSTAL_CREEPER, world);
-			c.setCrystalTarget(crystalPos);
-			monster = c;
+			CrystalCreeperEntity creeperEntity = new CrystalCreeperEntity(ModEntities.CRYSTAL_CREEPER, world);
+			creeperEntity.setCrystalTarget(crystalPos);
+			monster = creeperEntity;
 		} else {
-			CrystalSpiderEntity s = new CrystalSpiderEntity(ModEntities.CRYSTAL_SPIDER, world);
-			s.setCrystalTarget(crystalPos);
-			monster = s;
+			CrystalSpiderEntity spiderEntity = new CrystalSpiderEntity(ModEntities.CRYSTAL_SPIDER, world);
+			spiderEntity.setCrystalTarget(crystalPos);
+			monster = spiderEntity;
 		}
 
-		BlockPos spawn = findSpawnPos(direction, index);
 		monster.setPos(spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5);
 		monster.setPersistenceRequired();
 		world.addFreshEntity(monster);
 		aliveMonsters.add(monster);
 	}
 
+	/**
+	 * Finds a valid, loaded spawn position for the given direction. Returns null
+	 * when no safe position is found within a limited number of attempts, so the
+	 * wave is never blocked waiting on a position that cannot be produced.
+	 */
 	private BlockPos findSpawnPos(AttackDirection direction, int index) {
 		int radius = GameConfig.SPAWN_RADIUS;
 		int dx = 0;
@@ -157,80 +213,89 @@ public final class GameManager {
 			case WEST -> dx = -radius;
 		}
 
-		// Jitter along the side so monsters are not stacked on one block.
-		int jx = (index * 7) % (radius / 2) - (radius / 4);
-		int jz = (index * 11) % (radius / 2) - (radius / 4);
+		for (int attempt = 0; attempt < GameConfig.SPAWN_ATTEMPTS; attempt++) {
+			int jx = ((index * 7 + attempt * 13) % (radius + 1)) - radius / 2;
+			int jz = ((index * 11 + attempt * 17) % (radius + 1)) - radius / 2;
+			BlockPos base = crystalPos.offset(dx + jx, 0, dz + jz);
+			BlockPos spawn = findSurface(base);
+			if (spawn != null) {
+				return spawn;
+			}
+		}
+		return null;
+	}
 
-		ServerLevel world = server.overworld();
-		BlockPos search = crystalPos.offset(dx + jx, 0, dz + jz).atY(crystalPos.getY());
-
-		// Find the first solid surface at or below the Crystal height.
+	/**
+	 * Finds the first open two-block air column above a solid, loaded block at or
+	 * below the given position. Returns null when no suitable surface is found.
+	 */
+	private BlockPos findSurface(BlockPos from) {
 		for (int dy = 0; dy < GameConfig.SPAWN_Y_SEARCH; dy++) {
-			BlockPos below = search.below(dy);
-			BlockState state = world.getBlockState(below);
-			if (state.canOcclude()) {
-				return below.above();
+			BlockPos below = from.below(dy);
+			BlockPos feet = below.above();
+			if (!world.isLoaded(feet)) {
+				continue;
+			}
+			BlockState floor = world.getBlockState(below);
+			BlockState feetState = world.getBlockState(feet);
+			BlockState headState = world.getBlockState(feet.above());
+			if (floor.canOcclude() && !feetState.canOcclude() && !headState.canOcclude()) {
+				return feet;
 			}
 		}
-		return search;
+		return null;
 	}
 
-	private List<AttackDirection> activeDirections(int wave) {
-		List<AttackDirection> result = new ArrayList<>();
-		AttackDirection[] all = AttackDirection.values();
-		for (int i = 0; i < all.length; i++) {
-			if (wave >= GameConfig.DIRECTION_UNLOCK_WAVES[i]) {
-				result.add(all[i]);
-			}
+	private boolean isCrystalValid() {
+		return world != null && crystalPos != null && world.getBlockState(crystalPos).getBlock() == ModBlocks.CRYSTAL;
+	}
+
+	private String crystalHealthText() {
+		if (world != null && crystalPos != null && world.getBlockEntity(crystalPos) instanceof CrystalBlockEntity crystal) {
+			return Math.round(crystal.getHealth()) + "/" + GameConfig.CRYSTAL_MAX_HEALTH;
 		}
-		return result;
+		return "?/" + GameConfig.CRYSTAL_MAX_HEALTH;
 	}
 
-	private String describeDirections(List<AttackDirection> directions) {
-		StringBuilder sb = new StringBuilder();
-		for (int i = 0; i < directions.size(); i++) {
-			if (i > 0) {
-				sb.append(i == directions.size() - 1 ? " e " : ", ");
-			}
-			sb.append(directions.get(i).name());
-		}
-		return sb.toString();
-	}
-
-	/** Applies damage to the Crystal (server-authoritative). */
+	/**
+	 * Applies damage to the Crystal (server-authoritative, in the arena dimension).
+	 * Guards the position, the phase and the dimension so stray monsters can never
+	 * hit the wrong Crystal or a match that already ended.
+	 */
 	public void damageCrystal(BlockPos pos, float amount) {
-		if (crystalPos == null || !crystalPos.equals(pos)) {
+		if (world == null || crystalPos == null || !crystalPos.equals(pos)) {
 			return;
 		}
 		if (phase != GamePhase.WAVE_ACTIVE && phase != GamePhase.INTERMISSION) {
 			return;
 		}
-		ServerLevel world = server.overworld();
 		if (world.getBlockEntity(crystalPos) instanceof CrystalBlockEntity crystal) {
-			float scaled = amount * (1.0f + GameConfig.DAMAGE_ESCALATION_STEP * (currentWave - 1));
+			float scaled = amount * WaveLogic.damageScale(currentWave);
 			crystal.damage(scaled);
 			if (crystal.getHealth() <= 0) {
-				endGame();
+				endGame("§cPartida encerrada! O cristal foi destruído.");
 			} else {
 				broadcast("§eCristal danificado! HP: " + Math.round(crystal.getHealth()) + "/" + GameConfig.CRYSTAL_MAX_HEALTH, true);
 			}
 		}
 	}
 
-	private void endGame() {
+	/** Ends the match once, discarding only the monsters that belong to it. */
+	private void endGame(String message) {
+		if (phase == GamePhase.ENDED) {
+			return;
+		}
 		phase = GamePhase.ENDED;
 		long survivedTicks = server.getTickCount() - startTick;
 		long seconds = survivedTicks / 20;
-		broadcast("§cPartida encerrada! O cristal foi destruído.");
-		broadcast("§cOnda alcançada: " + currentWave + " — Tempo sobrevivido: " + formatTime(seconds));
+		broadcast(message);
+		broadcast("§cOnda alcançada: " + currentWave + " — Tempo sobrevivido: " + TimeFormat.format(seconds));
 		for (LivingEntity monster : aliveMonsters) {
 			monster.discard();
 		}
 		aliveMonsters.clear();
-	}
-
-	private String formatTime(long seconds) {
-		return String.format("%02d:%02d", seconds / 60, seconds % 60);
+		world = null;
+		crystalPos = null;
 	}
 
 	private void broadcast(String message) {

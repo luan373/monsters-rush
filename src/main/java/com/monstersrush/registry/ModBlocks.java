@@ -1,6 +1,7 @@
 package com.monstersrush.registry;
 
 import com.monstersrush.MonstersRush;
+import com.monstersrush.block.ArenaChestBlock;
 import com.monstersrush.block.CrystalBlock;
 import com.monstersrush.block.StartButtonBlock;
 
@@ -47,6 +48,23 @@ public final class ModBlocks {
 		MonstersRush.id("start_button"),
 		new BlockItem(START_BUTTON, new Item.Properties()
 			.setId(ResourceKey.create(Registries.ITEM, MonstersRush.id("start_button")))
+			.useBlockDescriptionPrefix())
+	);
+
+	// The Arena Chest: placed by the builder; on first open it yields the Crystal
+	// and the Start Button (data/monstersrush/loot_table/chests/arena_chest.json).
+	public static final Block ARENA_CHEST = Registry.register(
+		BuiltInRegistries.BLOCK,
+		MonstersRush.id("arena_chest"),
+		new ArenaChestBlock(BlockBehaviour.Properties.of()
+			.setId(ResourceKey.create(Registries.BLOCK, MonstersRush.id("arena_chest")))
+			.strength(2.5f))
+	);
+	public static final Item ARENA_CHEST_ITEM = Registry.register(
+		BuiltInRegistries.ITEM,
+		MonstersRush.id("arena_chest"),
+		new BlockItem(ARENA_CHEST, new Item.Properties()
+			.setId(ResourceKey.create(Registries.ITEM, MonstersRush.id("arena_chest")))
 			.useBlockDescriptionPrefix())
 	);
 
