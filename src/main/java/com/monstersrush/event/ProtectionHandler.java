@@ -50,15 +50,16 @@ public final class ProtectionHandler {
 	}
 
 	/**
-	 * Scans the same Y level for a Crystal within the protected radius. The scan
-	 * is bounded to a tiny 7×7 area, so it is cheap even on every break attempt.
+	 * Scans for a Crystal one block above the queried Y level (the Crystal rests
+	 * on top of the floor it protects) within the protected radius. The scan is
+	 * bounded to a tiny 7×7 area, so it is cheap even on every break attempt.
 	 */
 	public static boolean isInsideProtectedZone(Level world, BlockPos pos) {
 		int radius = GameConfig.PROTECTED_ZONE_RADIUS;
 		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 		for (int dx = -radius; dx <= radius; dx++) {
 			for (int dz = -radius; dz <= radius; dz++) {
-				cursor.set(pos.getX() + dx, pos.getY(), pos.getZ() + dz);
+				cursor.set(pos.getX() + dx, pos.getY() + 1, pos.getZ() + dz);
 				if (world.getBlockState(cursor).getBlock() == ModBlocks.CRYSTAL) {
 					return true;
 				}

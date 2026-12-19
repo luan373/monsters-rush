@@ -9,44 +9,53 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ProtectionZoneTest {
 
+	// The Crystal sits on top of the floor: Crystal at Y=64, protected floor at Y=63.
 	private static final BlockPos CRYSTAL = new BlockPos(100, 64, 100);
+	private static final BlockPos FLOOR_CENTER = new BlockPos(100, 63, 100);
 	private static final int RADIUS = 3;
 
 	@Test
-	void centerIsProtected() {
-		assertTrue(ProtectionZone.isProtected(CRYSTAL, CRYSTAL, RADIUS));
+	void floorUnderCrystalIsProtected() {
+		assertTrue(ProtectionZone.isProtected(CRYSTAL, FLOOR_CENTER, RADIUS));
 	}
 
 	@Test
-	void cornerOfZoneIsProtected() {
-		assertTrue(ProtectionZone.isProtected(CRYSTAL, new BlockPos(103, 64, 103), RADIUS));
+	void cornerOfFloorZoneIsProtected() {
+		assertTrue(ProtectionZone.isProtected(CRYSTAL, new BlockPos(103, 63, 103), RADIUS));
 	}
 
 	@Test
-	void edgeOfZoneIsProtected() {
-		assertTrue(ProtectionZone.isProtected(CRYSTAL, new BlockPos(97, 64, 100), RADIUS));
+	void edgeOfFloorZoneIsProtected() {
+		assertTrue(ProtectionZone.isProtected(CRYSTAL, new BlockPos(97, 63, 100), RADIUS));
 	}
 
 	@Test
 	void diagonalInsideIsProtected() {
-		assertTrue(ProtectionZone.isProtected(CRYSTAL, new BlockPos(102, 64, 101), RADIUS));
+		assertTrue(ProtectionZone.isProtected(CRYSTAL, new BlockPos(102, 63, 101), RADIUS));
 	}
 
 	@Test
 	void outsideRadiusIsNotProtected() {
-		assertFalse(ProtectionZone.isProtected(CRYSTAL, new BlockPos(104, 64, 100), RADIUS));
+		assertFalse(ProtectionZone.isProtected(CRYSTAL, new BlockPos(104, 63, 100), RADIUS));
 	}
 
 	@Test
-	void differentYIsNotProtected() {
-		assertFalse(ProtectionZone.isProtected(CRYSTAL, new BlockPos(100, 65, 100), RADIUS));
-		assertFalse(ProtectionZone.isProtected(CRYSTAL, new BlockPos(100, 63, 100), RADIUS));
+	void crystalLevelIsNotProtected() {
+		// Blocks at the Crystal's own Y (barricades built next to it) stay breakable.
+		assertFalse(ProtectionZone.isProtected(CRYSTAL, new BlockPos(100, 64, 100), RADIUS));
+		assertFalse(ProtectionZone.isProtected(CRYSTAL, new BlockPos(101, 64, 100), RADIUS));
 	}
 
 	@Test
 	void blockAboveFloorIsNotProtected() {
-		// Same X/Z as the Crystal but one block up (a barricade) stays breakable.
+		// Same X/Z as the Crystal but two blocks up (a barricade) stays breakable.
 		assertFalse(ProtectionZone.isProtected(CRYSTAL, CRYSTAL.above(), RADIUS));
+	}
+
+	@Test
+	void belowFloorIsNotProtected() {
+		// The block under the floor is out of scope.
+		assertFalse(ProtectionZone.isProtected(CRYSTAL, new BlockPos(100, 62, 100), RADIUS));
 	}
 
 	@Test
