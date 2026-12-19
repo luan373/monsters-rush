@@ -3,7 +3,8 @@
 	"package": "com.monstersrush.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"CreeperExplosionMixin"
+		"CreeperExplosionMixin",
+		"ExplosionProtectionMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
