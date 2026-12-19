@@ -53,7 +53,7 @@ public final class ProtectionHandler {
 	 * Scans the same Y level for a Crystal within the protected radius. The scan
 	 * is bounded to a tiny 7×7 area, so it is cheap even on every break attempt.
 	 */
-	private static boolean isInsideProtectedZone(Level world, BlockPos pos) {
+	public static boolean isInsideProtectedZone(Level world, BlockPos pos) {
 		int radius = GameConfig.PROTECTED_ZONE_RADIUS;
 		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 		for (int dx = -radius; dx <= radius; dx++) {

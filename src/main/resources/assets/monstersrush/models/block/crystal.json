@@ -1,6 +1,28 @@
 {
-	"parent": "minecraft:block/cube_all",
+	"ambientocclusion": false,
+	"shade_direction_override": "up",
 	"textures": {
-		"all": "monstersrush:block/crystal"
-	}
+		"cross": "monstersrush:block/crystal",
+		"particle": "monstersrush:block/crystal"
+	},
+	"elements": [
+		{
+			"from": [0.5, 0, 7],
+			"to": [15.5, 16, 9],
+			"rotation": { "origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": false },
+			"faces": {
+				"north": { "uv": [0, 0, 16, 16], "texture": "#cross" },
+				"south": { "uv": [0, 0, 16, 16], "texture": "#cross" }
+			}
+		},
+		{
+			"from": [7, 0, 0.5],
+			"to": [9, 16, 15.5],
+			"rotation": { "origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": false },
+			"faces": {
+				"west": { "uv": [0, 0, 16, 16], "texture": "#cross" },
+				"east": { "uv": [0, 0, 16, 16], "texture": "#cross" }
+			}
+		}
+	]
 }
