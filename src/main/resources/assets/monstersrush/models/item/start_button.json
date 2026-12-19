@@ -1,6 +1,6 @@
 {
 	"parent": "minecraft:item/generated",
 	"textures": {
-		"layer0": "monstersrush:block/start_button"
+		"layer0": "monstersrush:item/start_button"
 	}
 }

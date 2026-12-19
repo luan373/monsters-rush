@@ -1,5 +1,6 @@
 {
 	"variants": {
-		"": { "model": "monstersrush:block/start_button" }
+		"active=false": { "model": "monstersrush:block/start_button" },
+		"active=true": { "model": "monstersrush:block/start_button_active" }
 	}
 }

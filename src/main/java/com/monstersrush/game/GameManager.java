@@ -2,6 +2,7 @@ package com.monstersrush.game;
 
 import com.monstersrush.MonstersRush;
 import com.monstersrush.block.CrystalBlockEntity;
+import com.monstersrush.block.StartButtonBlock;
 import com.monstersrush.entity.CrystalCreeperEntity;
 import com.monstersrush.entity.CrystalSpiderEntity;
 import com.monstersrush.game.logic.TimeFormat;
@@ -15,6 +16,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
@@ -41,6 +43,7 @@ public final class GameManager {
 	private int currentWave = 0;
 	private ServerLevel world;
 	private BlockPos crystalPos;
+	private BlockPos buttonPos;
 	private int ticksInPhase = 0;
 	private long startTick = 0;
 	private boolean warnedNextWave = false;
@@ -85,7 +88,7 @@ public final class GameManager {
 	 * match is already running or the Crystal is invalid (missing block entity,
 	 * wrong block, or no longer present).
 	 */
-	public boolean startGame(ServerLevel world, BlockPos crystalPos) {
+	public boolean startGame(ServerLevel world, BlockPos crystalPos, BlockPos buttonPos) {
 		if (phase != GamePhase.IDLE && phase != GamePhase.ENDED) {
 			return false;
 		}
@@ -101,14 +104,26 @@ public final class GameManager {
 		crystal.resetHealth();
 		this.world = world;
 		this.crystalPos = crystalPos;
+		this.buttonPos = buttonPos;
 		this.currentWave = 0;
 		this.phase = GamePhase.PREPARING;
 		this.ticksInPhase = 0;
 		this.startTick = server.getTickCount();
 		this.warnedNextWave = false;
 		this.aliveMonsters.clear();
+		setButtonActive(world, buttonPos, true);
 		broadcast("§aPreparação iniciada! Primeira onda em " + (GameConfig.PREPARATION_TICKS / 20) + " segundos.");
 		return true;
+	}
+
+	private void setButtonActive(ServerLevel level, BlockPos pos, boolean active) {
+		if (level == null || pos == null) {
+			return;
+		}
+		BlockState state = level.getBlockState(pos);
+		if (state.getBlock() == ModBlocks.START_BUTTON) {
+			level.setBlock(pos, state.setValue(StartButtonBlock.ACTIVE, active), Block.UPDATE_ALL);
+		}
 	}
 
 	public void tick() {
@@ -294,6 +309,8 @@ public final class GameManager {
 			monster.discard();
 		}
 		aliveMonsters.clear();
+		setButtonActive(world, buttonPos, false);
+		buttonPos = null;
 		world = null;
 		crystalPos = null;
 	}

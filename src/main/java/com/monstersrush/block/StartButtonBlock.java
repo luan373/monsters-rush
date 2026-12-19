@@ -16,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.ArrayList;
@@ -27,8 +29,17 @@ import java.util.List;
  * (none, or more than one ambiguous candidate).
  */
 public class StartButtonBlock extends Block {
+	/** {@code true} while a match is running — the button turns red. */
+	public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
+
 	public StartButtonBlock(Properties properties) {
 		super(properties);
+		registerDefaultState(this.stateDefinition.any().setValue(ACTIVE, false));
+	}
+
+	@Override
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+		builder.add(ACTIVE);
 	}
 
 	@Override
@@ -66,7 +77,8 @@ public class StartButtonBlock extends Block {
 					player.sendSystemMessage(Component.literal("§cJá existe uma partida em andamento!"));
 					return InteractionResult.FAIL;
 				}
-				if (manager.startGame(serverLevel, result.crystal())) {
+				if (manager.startGame(serverLevel, result.crystal(), pos)) {
+					serverLevel.setBlock(pos, serverLevel.getBlockState(pos).setValue(ACTIVE, true), Block.UPDATE_ALL);
 					return InteractionResult.SUCCESS;
 				}
 				player.sendSystemMessage(Component.literal("§cNão foi possível iniciar a partida (Cristal inválido)."));

@@ -1,0 +1,33 @@
+{
+	"textures": {
+		"stone": "minecraft:block/stone",
+		"button": "monstersrush:block/start_button_active",
+		"particle": "minecraft:block/stone"
+	},
+	"elements": [
+		{
+			"from": [4, 0, 4],
+			"to": [12, 8, 12],
+			"faces": {
+				"up": { "uv": [0, 0, 16, 16], "texture": "#stone" },
+				"down": { "uv": [0, 0, 16, 16], "texture": "#stone", "cullface": "down" },
+				"north": { "uv": [0, 0, 16, 16], "texture": "#stone" },
+				"south": { "uv": [0, 0, 16, 16], "texture": "#stone" },
+				"west": { "uv": [0, 0, 16, 16], "texture": "#stone" },
+				"east": { "uv": [0, 0, 16, 16], "texture": "#stone" }
+			}
+		},
+		{
+			"from": [3, 8, 3],
+			"to": [13, 11, 13],
+			"faces": {
+				"up": { "uv": [0, 0, 16, 16], "texture": "#button" },
+				"down": { "uv": [0, 0, 16, 16], "texture": "#stone" },
+				"north": { "uv": [0, 0, 16, 16], "texture": "#stone" },
+				"south": { "uv": [0, 0, 16, 16], "texture": "#stone" },
+				"west": { "uv": [0, 0, 16, 16], "texture": "#stone" },
+				"east": { "uv": [0, 0, 16, 16], "texture": "#stone" }
+			}
+		}
+	]
+}
