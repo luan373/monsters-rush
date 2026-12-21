@@ -27,8 +27,22 @@ Copie `build/libs/monsters-rush-1.0.0.jar` para a pasta `mods` do seu launcher F
 1. Coloque **um único Cristal** e um **Botão de Início** a até 64 blocos de distância. Se houver zero ou mais de um Cristal no raio, o botão recusa a ativação com uma mensagem de erro.
 2. Construa barricadas ao redor do Cristal.
 3. Pressione o botão para começar a onda 1. O Cristal começa sempre com a vida cheia.
-4. Sobreviva o máximo que conseguir — as ondas ficam mais fortes e atacam por mais lados.
+4. Sobreviva o máximo que conseguir — as ondas ficam mais fortes, atacam por mais lados e misturam novos monstros.
 5. Clique com o botão direito no **Cristal** a qualquer momento para ver a vida atual e o estado da partida.
+
+### Monstros e ondas
+
+Cada onda tem uma composição própria, anunciada no chat ao começar. Os tipos são desbloqueados progressivamente conforme você avança:
+
+| Monstro | Surge na onda | Comportamento |
+| --- | --- | --- |
+| **Aranha de Cristal** | 1 | Rápida, ataca corpo a corpo e escala paredes. |
+| **Creeper de Cristal** | 2 | Explode perto do Cristal e pode quebrar barricadas. |
+| **Zumbi de Cristal** | 3 | Lento e resistente, com mordida forte. |
+| **Esqueleto de Cristal** | 5 | Atira no Cristal à distância (até 10 blocos). |
+| **Vex de Cristal** | 7 | Voa direto para o Cristal, ignorando barricadas. |
+
+Todos os monstros da onda exibem uma **barra de vida no nome** (por exemplo `██████░░░░ 12/20`), que fica verde, amarela ou vermelha conforme a vida restante. A composição completa das ondas está detalhada em [fase-4-ondas-e-novos-monstros.md](fase-4-ondas-e-novos-monstros.md).
 
 ### Obtendo o Cristal e o Botão
 

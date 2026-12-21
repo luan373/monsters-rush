@@ -2,7 +2,10 @@ package com.monstersrush.registry;
 
 import com.monstersrush.MonstersRush;
 import com.monstersrush.entity.CrystalCreeperEntity;
+import com.monstersrush.entity.CrystalSkeletonEntity;
 import com.monstersrush.entity.CrystalSpiderEntity;
+import com.monstersrush.entity.CrystalVexEntity;
+import com.monstersrush.entity.CrystalZombieEntity;
 
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
@@ -34,9 +37,36 @@ public final class ModEntities {
 			.build(ResourceKey.create(Registries.ENTITY_TYPE, MonstersRush.id("crystal_spider")))
 	);
 
+	public static final EntityType<CrystalZombieEntity> CRYSTAL_ZOMBIE = Registry.register(
+		BuiltInRegistries.ENTITY_TYPE,
+		MonstersRush.id("crystal_zombie"),
+		EntityType.Builder.of(CrystalZombieEntity::new, MobCategory.MONSTER)
+			.sized(0.6f, 1.95f)
+			.build(ResourceKey.create(Registries.ENTITY_TYPE, MonstersRush.id("crystal_zombie")))
+	);
+
+	public static final EntityType<CrystalSkeletonEntity> CRYSTAL_SKELETON = Registry.register(
+		BuiltInRegistries.ENTITY_TYPE,
+		MonstersRush.id("crystal_skeleton"),
+		EntityType.Builder.of(CrystalSkeletonEntity::new, MobCategory.MONSTER)
+			.sized(0.6f, 1.99f)
+			.build(ResourceKey.create(Registries.ENTITY_TYPE, MonstersRush.id("crystal_skeleton")))
+	);
+
+	public static final EntityType<CrystalVexEntity> CRYSTAL_VEX = Registry.register(
+		BuiltInRegistries.ENTITY_TYPE,
+		MonstersRush.id("crystal_vex"),
+		EntityType.Builder.of(CrystalVexEntity::new, MobCategory.MONSTER)
+			.sized(0.4f, 0.8f)
+			.build(ResourceKey.create(Registries.ENTITY_TYPE, MonstersRush.id("crystal_vex")))
+	);
+
 	public static void register() {
 		FabricDefaultAttributeRegistry.register(CRYSTAL_CREEPER, Creeper.createAttributes());
 		FabricDefaultAttributeRegistry.register(CRYSTAL_SPIDER, Spider.createAttributes());
+		FabricDefaultAttributeRegistry.register(CRYSTAL_ZOMBIE, CrystalZombieEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(CRYSTAL_SKELETON, CrystalSkeletonEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(CRYSTAL_VEX, CrystalVexEntity.createAttributes());
 	}
 
 	private ModEntities() {

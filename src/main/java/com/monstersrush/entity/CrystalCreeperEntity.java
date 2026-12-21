@@ -42,6 +42,9 @@ public class CrystalCreeperEntity extends Creeper implements CrystalAttacker {
 				ignite();
 			}
 		}
+		if (!level().isClientSide()) {
+			MonsterHealthBar.update(this);
+		}
 	}
 
 	/**
