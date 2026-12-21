@@ -43,6 +43,54 @@ public final class WaveLogic {
 		);
 	}
 
+	/**
+	 * Deterministic monster composition for the given wave. The returned list
+	 * always has exactly {@link #monsterCount(int)} entries; monster types unlock
+	 * progressively and their weights grow with the wave, interleaved so a wave
+	 * is not grouped by type.
+	 */
+	public static List<MonsterType> waveComposition(int wave) {
+		int count = monsterCount(wave);
+		int effectiveWave = Math.max(1, wave);
+		MonsterType[] types = MonsterType.values();
+
+		int[] weights = new int[types.length];
+		int totalWeight = 0;
+		for (int i = 0; i < types.length; i++) {
+			weights[i] = types[i].weightAt(effectiveWave);
+			totalWeight += weights[i];
+		}
+
+		List<MonsterType> result = new ArrayList<>(count);
+		if (totalWeight <= 0) {
+			for (int i = 0; i < count; i++) {
+				result.add(MonsterType.SPIDER);
+			}
+			return result;
+		}
+
+		// Smooth weighted round-robin: deterministic, proportional and evenly
+		// interleaved across the wave.
+		int[] scores = new int[types.length];
+		for (int slot = 0; slot < count; slot++) {
+			int bestIndex = -1;
+			int bestScore = Integer.MIN_VALUE;
+			for (int i = 0; i < types.length; i++) {
+				if (weights[i] <= 0) {
+					continue;
+				}
+				scores[i] += weights[i];
+				if (bestIndex < 0 || scores[i] > bestScore) {
+					bestIndex = i;
+					bestScore = scores[i];
+				}
+			}
+			scores[bestIndex] -= totalWeight;
+			result.add(types[bestIndex]);
+		}
+		return result;
+	}
+
 	/** Damage multiplier for the given wave (never below the base amount). */
 	public static float damageScale(int wave) {
 		return 1.0f + GameConfig.DAMAGE_ESCALATION_STEP * Math.max(0, wave - 1);

@@ -3,5 +3,8 @@
   "block.monstersrush.start_button": "Start Button",
   "block.monstersrush.arena_chest": "Arena Chest",
   "entity.monstersrush.crystal_creeper": "Crystal Creeper",
-  "entity.monstersrush.crystal_spider": "Crystal Spider"
+  "entity.monstersrush.crystal_spider": "Crystal Spider",
+  "entity.monstersrush.crystal_zombie": "Crystal Zombie",
+  "entity.monstersrush.crystal_skeleton": "Crystal Skeleton",
+  "entity.monstersrush.crystal_vex": "Crystal Vex"
 }

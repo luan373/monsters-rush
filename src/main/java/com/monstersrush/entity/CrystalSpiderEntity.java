@@ -35,6 +35,9 @@ public class CrystalSpiderEntity extends Spider implements CrystalAttacker {
 		if (this.biteCooldown > 0) {
 			this.biteCooldown--;
 		}
+		if (!level().isClientSide()) {
+			MonsterHealthBar.update(this);
+		}
 	}
 
 	@Override

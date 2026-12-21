@@ -4,7 +4,12 @@ import com.monstersrush.MonstersRush;
 import com.monstersrush.block.CrystalBlockEntity;
 import com.monstersrush.block.StartButtonBlock;
 import com.monstersrush.entity.CrystalCreeperEntity;
+import com.monstersrush.entity.CrystalSkeletonEntity;
 import com.monstersrush.entity.CrystalSpiderEntity;
+import com.monstersrush.entity.CrystalVexEntity;
+import com.monstersrush.entity.CrystalZombieEntity;
+import com.monstersrush.entity.MonsterHealthBar;
+import com.monstersrush.game.logic.MonsterType;
 import com.monstersrush.game.logic.TimeFormat;
 import com.monstersrush.game.logic.WaveLogic;
 import com.monstersrush.registry.ModBlocks;
@@ -20,7 +25,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Server-authoritative game state and wave driver.
@@ -177,37 +184,77 @@ public final class GameManager {
 		this.warnedNextWave = false;
 
 		List<AttackDirection> directions = WaveLogic.activeDirections(wave);
-		int count = WaveLogic.monsterCount(wave);
+		List<MonsterType> composition = WaveLogic.waveComposition(wave);
 
-		broadcast("§cOnda " + wave + "! " + count + " monstros vindo de: " + WaveLogic.describeDirections(directions) + ".");
+		broadcast("§cOnda " + wave + "! " + composition.size() + " monstros vindo de: " + WaveLogic.describeDirections(directions) + ".");
+		broadcast("§7Composição: " + describeComposition(composition) + ".");
 		broadcast("§bVida do Cristal: " + crystalHealthText(), true);
 
-		for (int i = 0; i < count; i++) {
-			spawnMonster(directions.get(i % directions.size()), i);
+		for (int i = 0; i < composition.size(); i++) {
+			spawnMonster(composition.get(i), directions.get(i % directions.size()), i);
 		}
 	}
 
-	private void spawnMonster(AttackDirection direction, int index) {
+	private String describeComposition(List<MonsterType> composition) {
+		Map<MonsterType, Integer> counts = new EnumMap<>(MonsterType.class);
+		for (MonsterType type : composition) {
+			counts.merge(type, 1, Integer::sum);
+		}
+		List<String> parts = new ArrayList<>();
+		for (Map.Entry<MonsterType, Integer> entry : counts.entrySet()) {
+			parts.add(entry.getValue() + "x " + monsterLabel(entry.getKey()));
+		}
+		return String.join(", ", parts);
+	}
+
+	private static String monsterLabel(MonsterType type) {
+		return switch (type) {
+			case SPIDER -> "Aranha de Cristal";
+			case CREEPER -> "Creeper de Cristal";
+			case ZOMBIE -> "Zumbi de Cristal";
+			case SKELETON -> "Esqueleto de Cristal";
+			case VEX -> "Vex de Cristal";
+		};
+	}
+
+	private void spawnMonster(MonsterType type, AttackDirection direction, int index) {
 		BlockPos spawn = findSpawnPos(direction, index);
 		if (spawn == null) {
-			MonstersRush.LOGGER.warn("No valid spawn position for wave monster (direction={}, index={}); skipping.", direction, index);
+			MonstersRush.LOGGER.warn("No valid spawn position for wave monster (type={}, direction={}, index={}); skipping.", type, direction, index);
 			return;
 		}
 
-		boolean creeper = index % GameConfig.CREEPER_EVERY == 0;
-		Mob monster;
-		if (creeper) {
-			CrystalCreeperEntity creeperEntity = new CrystalCreeperEntity(ModEntities.CRYSTAL_CREEPER, world);
-			creeperEntity.setCrystalTarget(crystalPos);
-			monster = creeperEntity;
-		} else {
-			CrystalSpiderEntity spiderEntity = new CrystalSpiderEntity(ModEntities.CRYSTAL_SPIDER, world);
-			spiderEntity.setCrystalTarget(crystalPos);
-			monster = spiderEntity;
-		}
+		Mob monster = switch (type) {
+			case SPIDER -> {
+				CrystalSpiderEntity entity = new CrystalSpiderEntity(ModEntities.CRYSTAL_SPIDER, world);
+				entity.setCrystalTarget(crystalPos);
+				yield entity;
+			}
+			case CREEPER -> {
+				CrystalCreeperEntity entity = new CrystalCreeperEntity(ModEntities.CRYSTAL_CREEPER, world);
+				entity.setCrystalTarget(crystalPos);
+				yield entity;
+			}
+			case ZOMBIE -> {
+				CrystalZombieEntity entity = new CrystalZombieEntity(ModEntities.CRYSTAL_ZOMBIE, world);
+				entity.setCrystalTarget(crystalPos);
+				yield entity;
+			}
+			case SKELETON -> {
+				CrystalSkeletonEntity entity = new CrystalSkeletonEntity(ModEntities.CRYSTAL_SKELETON, world);
+				entity.setCrystalTarget(crystalPos);
+				yield entity;
+			}
+			case VEX -> {
+				CrystalVexEntity entity = new CrystalVexEntity(ModEntities.CRYSTAL_VEX, world);
+				entity.setCrystalTarget(crystalPos);
+				yield entity;
+			}
+		};
 
 		monster.setPos(spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5);
 		monster.setPersistenceRequired();
+		MonsterHealthBar.update(monster);
 		world.addFreshEntity(monster);
 		aliveMonsters.add(monster);
 	}

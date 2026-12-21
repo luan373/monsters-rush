@@ -43,8 +43,20 @@ public final class GameConfig {
 	public static final int MONSTERS_PER_WAVE = 2;
 	/** Hard cap on monsters per wave. */
 	public static final int MAX_MONSTERS_PER_WAVE = 40;
-	/** Roughly one creeper every N monsters; the rest are spiders. */
-	public static final int CREEPER_EVERY = 3;
+	/** Extra weight each monster type gains per wave after it unlocks. */
+	public static final int MONSTER_WEIGHT_PER_WAVE = 1;
+
+	// --- Wave composition (unlock wave + base weight per monster type) ------
+	public static final int SPIDER_UNLOCK_WAVE = 1;
+	public static final int CREEPER_UNLOCK_WAVE = 2;
+	public static final int ZOMBIE_UNLOCK_WAVE = 3;
+	public static final int SKELETON_UNLOCK_WAVE = 5;
+	public static final int VEX_UNLOCK_WAVE = 7;
+	public static final int SPIDER_BASE_WEIGHT = 40;
+	public static final int CREEPER_BASE_WEIGHT = 18;
+	public static final int ZOMBIE_BASE_WEIGHT = 16;
+	public static final int SKELETON_BASE_WEIGHT = 12;
+	public static final int VEX_BASE_WEIGHT = 8;
 
 	/**
 	 * Wave at which each successive attack direction unlocks.
@@ -64,6 +76,34 @@ public final class GameConfig {
 	public static final float CREEPER_EXPLOSION_DAMAGE = 25.0f;
 	/** Radius (blocks) within which an explosion damages the Crystal. */
 	public static final double CREEPER_EXPLOSION_RADIUS = 4.0;
+	/** Max health of a Crystal Zombie (tank). */
+	public static final double ZOMBIE_MAX_HEALTH = 40.0;
+	/** Movement speed of a Crystal Zombie. */
+	public static final double ZOMBIE_MOVE_SPEED = 0.20;
+	/** Damage dealt by a zombie bite to the Crystal. */
+	public static final float ZOMBIE_BITE_DAMAGE = 8.0f;
+	/** Ticks between zombie bites. */
+	public static final int ZOMBIE_ATTACK_COOLDOWN_TICKS = 30;
+	/** Max health of a Crystal Skeleton (ranged). */
+	public static final double SKELETON_MAX_HEALTH = 20.0;
+	/** Movement speed of a Crystal Skeleton. */
+	public static final double SKELETON_MOVE_SPEED = 0.22;
+	/** Damage dealt by a skeleton shot to the Crystal. */
+	public static final float SKELETON_SHOT_DAMAGE = 4.0f;
+	/** Ticks between skeleton shots. */
+	public static final int SKELETON_ATTACK_COOLDOWN_TICKS = 40;
+	/** Distance (blocks) at which a skeleton stops and shoots the Crystal. */
+	public static final double SKELETON_ATTACK_RANGE = 10.0;
+	/** Max health of a Crystal Vex (flyer). */
+	public static final double VEX_MAX_HEALTH = 12.0;
+	/** Damage dealt by a vex touch to the Crystal. */
+	public static final float VEX_DAMAGE = 4.0f;
+	/** Ticks between vex attacks. */
+	public static final int VEX_ATTACK_COOLDOWN_TICKS = 20;
+	/** Distance (blocks) at which a vex attacks the Crystal. */
+	public static final double VEX_ATTACK_RANGE = 2.0;
+	/** Flight speed modifier used by the vex move control. */
+	public static final double VEX_MOVE_SPEED = 1.0;
 
 	// --- Arena lookup -------------------------------------------------------
 	/** How far the start button searches for a Crystal. */
