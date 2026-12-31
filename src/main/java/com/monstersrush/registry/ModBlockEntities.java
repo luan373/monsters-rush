@@ -6,6 +6,7 @@ import com.monstersrush.block.CrystalBlockEntity;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 
 import java.util.Set;
 
@@ -20,7 +21,10 @@ public final class ModBlockEntities {
 	);
 
 	public static void register() {
-		// Static initializer above already registered the type.
+		// Static initializer above already registered the Crystal's type.
+		// The Arena Chest reuses the vanilla chest block entity, which rejects any
+		// block outside its valid set (the game throws when the chest is placed).
+		BlockEntityTypes.CHEST.addValidBlock(ModBlocks.ARENA_CHEST);
 	}
 
 	private ModBlockEntities() {

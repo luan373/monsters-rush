@@ -33,12 +33,13 @@ public class MonstersRush implements ModInitializer {
 		ModLootTables.register();
 		ProtectionHandler.register();
 
-		// Make the Crystal and Start Button obtainable from the Building Blocks tab.
+		// Make the Crystal, Start Button and Arena Chest obtainable from the Building Blocks tab.
 		CreativeModeTabEvents.modifyOutputEvent(
 			ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("building_blocks"))
 		).register(output -> {
 			output.accept(new ItemStack(ModBlocks.CRYSTAL_ITEM), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
 			output.accept(new ItemStack(ModBlocks.START_BUTTON_ITEM), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+			output.accept(new ItemStack(ModBlocks.ARENA_CHEST_ITEM), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
 		});
 
 		// Server-authoritative game state lifecycle.
