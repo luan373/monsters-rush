@@ -46,7 +46,7 @@ Todos os monstros da onda exibem uma **barra de vida no nome** (por exemplo `█
 
 ### Obtendo o Cristal e o Botão
 
-- **Criativo:** ambos estão na aba *Building Blocks* do inventário.
+- **Criativo:** ambos estão na aba *Building Blocks* do inventário, junto com o **Baú da Arena**.
 - **Sobrevivência/Aventura:** encontre-os como saque em baús de masmorras, templos e outros tesouros (loot vanilla), ou coloque um **Baú da Arena** no chão — ele nasce com 1 Cristal + 1 Botão de Início dentro, prontos para resgatar.
 
 ### Zona de proteção do Cristal

@@ -1,0 +1,10 @@
+{
+	"model": {
+		"type": "minecraft:special",
+		"base": "monstersrush:item/arena_chest",
+		"model": {
+			"type": "minecraft:chest",
+			"texture": "minecraft:normal"
+		}
+	}
+}
